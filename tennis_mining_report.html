@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tennis Prediction — Minería de Datos | UniCundinamarca</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Sans+3:wght@300;400;600;700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <style>
+    :root {
+      --udec-dark:   #00482B;
+      --udec-mid:    #007B3E;
+      --udec-light:  #79C000;
+      --udec-gold:   #F5A800;
+      --udec-white:  #FFFFFF;
+      --udec-bg:     #F4F7F2;
+      --udec-text:   #1A1A1A;
+      --udec-muted:  #5A6A5F;
+      --code-bg:     #0D1F16;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Source Sans 3', sans-serif;
+      background: var(--udec-bg);
+      color: var(--udec-text);
+      font-size: 17px;
+      line-height: 1.75;
+    }
+
+    /* ── NAVBAR ────────────────────────────────────────────── */
+    .navbar-udec {
+      background: var(--udec-dark);
+      border-bottom: 3px solid var(--udec-light);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      padding: 0.6rem 0;
+    }
+
+    .navbar-udec .navbar-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: white !important;
+      letter-spacing: 0.02em;
+    }
+
+    .navbar-udec .nav-link {
+      color: rgba(255,255,255,0.8) !important;
+      font-size: 0.85rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.4rem 0.9rem !important;
+      transition: color 0.2s;
+    }
+
+    .navbar-udec .nav-link:hover { color: var(--udec-light) !important; }
+
+    /* ── HERO ──────────────────────────────────────────────── */
+    .hero {
+      background: linear-gradient(135deg, var(--udec-dark) 0%, #003D24 50%, #001A10 100%);
+      color: white;
+      padding: 6rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -80px; right: -80px;
+      width: 400px; height: 400px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(121,192,0,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero::after {
+      content: '🎾';
+      position: absolute;
+      bottom: -20px; right: 5%;
+      font-size: 14rem;
+      opacity: 0.05;
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(121,192,0,0.15);
+      border: 1px solid rgba(121,192,0,0.4);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--udec-light);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 span { color: var(--udec-light); }
+
+    .hero-subtitle {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.7);
+      max-width: 580px;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      font-size: 0.85rem;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .hero-meta span { display: flex; align-items: center; gap: 6px; }
+    .hero-meta strong { color: white; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-top: 3rem;
+    }
+
+    .kpi-item {
+      background: rgba(0,0,0,0.25);
+      padding: 1.4rem;
+      text-align: center;
+    }
+
+    .kpi-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--udec-light);
+      line-height: 1;
+    }
+
+    .kpi-lbl {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 4px;
+    }
+
+    /* ── SECTIONS ──────────────────────────────────────────── */
+    .section { padding: 5rem 0; }
+    .section:nth-child(even) { background: white; }
+
+    .section-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--udec-mid);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 700;
+      color: var(--udec-dark);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .section-lead {
+      font-size: 1.05rem;
+      color: var(--udec-muted);
+      max-width: 680px;
+      margin-bottom: 3rem;
+    }
+
+    .divider-green {
+      width: 48px;
+      height: 4px;
+      background: linear-gradient(90deg, var(--udec-dark), var(--udec-light));
+      border-radius: 2px;
+      margin-bottom: 1.5rem;
+    }
+
+    /* ── CARDS ─────────────────────────────────────────────── */
+    .card-udec {
+      border: none;
+      border-radius: 14px;
+      box-shadow: 0 2px 12px rgba(0,72,43,0.08);
+      transition: transform 0.25s, box-shadow 0.25s;
+      height: 100%;
+    }
+
+    .card-udec:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 28px rgba(0,72,43,0.14);
+    }
+
+    .card-udec .card-header {
+      background: linear-gradient(135deg, var(--udec-dark), var(--udec-mid));
+      border-radius: 14px 14px 0 0 !important;
+      color: white;
+      font-weight: 700;
+      padding: 1.1rem 1.4rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+    }
+
+    .card-udec .card-body { padding: 1.5rem; }
+
+    .icon-box {
+      width: 52px; height: 52px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--udec-dark), var(--udec-mid));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
+      color: white;
+      margin-bottom: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* ── CODE BLOCKS ───────────────────────────────────────── */
+    .code-block {
+      background: var(--code-bg);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+
+    .code-header {
+      background: rgba(255,255,255,0.06);
+      padding: 0.6rem 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .code-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .code-label {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+      margin-left: auto;
+      font-family: 'Source Code Pro', monospace;
+    }
+
+    .code-block pre {
+      margin: 0;
+      padding: 1.4rem 1.5rem;
+      font-family: 'Source Code Pro', monospace;
+      font-size: 0.82rem;
+      line-height: 1.7;
+      color: #A8D8A8;
+      overflow-x: auto;
+    }
+
+    .code-block .kw  { color: #79C000; font-weight: 600; }
+    .code-block .fn  { color: #7EC8E3; }
+    .code-block .st  { color: #F5A800; }
+    .code-block .cm  { color: #5A7A5A; font-style: italic; }
+    .code-block .nm  { color: #E8A87C; }
+    .code-block .op  { color: #E06C75; }
+
+    /* ── PIPELINE ──────────────────────────────────────────── */
+    .pipeline {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .pipeline-step {
+      flex: 1;
+      min-width: 140px;
+      background: white;
+      border: 2px solid #E0EDD8;
+      border-radius: 0;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .pipeline-step:first-child { border-radius: 12px 0 0 12px; }
+    .pipeline-step:last-child  { border-radius: 0 12px 12px 0; }
+
+    .pipeline-step.active {
+      background: linear-gradient(135deg, var(--udec-dark), var(--udec-mid));
+      border-color: var(--udec-dark);
+      color: white;
+    }
+
+    .pipeline-step::after {
+      content: '→';
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--udec-mid);
+      font-size: 1.2rem;
+      z-index: 1;
+    }
+
+    .pipeline-step:last-child::after { display: none; }
+
+    .pipeline-icon { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .pipeline-name { font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pipeline-desc { font-size: 0.72rem; color: var(--udec-muted); margin-top: 4px; }
+    .pipeline-step.active .pipeline-desc { color: rgba(255,255,255,0.7); }
+
+    /* ── METRICS TABLE ─────────────────────────────────────── */
+    .metrics-table th {
+      background: var(--udec-dark);
+      color: white;
+      font-weight: 600;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.9rem 1.1rem;
+    }
+
+    .metrics-table td { padding: 0.85rem 1.1rem; vertical-align: middle; }
+    .metrics-table tbody tr:hover { background: #F0F7EC; }
+
+    .badge-acc {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-high { background: #D4EDDA; color: #155724; }
+    .badge-mid  { background: #FFF3CD; color: #856404; }
+    .badge-low  { background: #F8D7DA; color: #721C24; }
+
+    /* ── FEATURE CARDS ─────────────────────────────────────── */
+    .feature-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #EAF5E3;
+      border: 1px solid #C3E6AB;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--udec-dark);
+      margin: 4px;
+    }
+
+    /* ── ARCHITECTURE ──────────────────────────────────────── */
+    .arch-box {
+      border: 2px solid var(--udec-mid);
+      border-radius: 12px;
+      padding: 1.2rem;
+      text-align: center;
+      background: white;
+    }
+
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      color: var(--udec-mid);
+      padding: 0.3rem;
+    }
+
+    /* ── BACKTESTING BARS ──────────────────────────────────── */
+    .bt-bar-wrap {
+      background: #E0EDD8;
+      border-radius: 4px;
+      height: 10px;
+      overflow: hidden;
+    }
+
+    .bt-bar {
+      height: 100%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--udec-dark), var(--udec-light));
+      transition: width 1s ease;
+    }
+
+    /* ── TEAM ──────────────────────────────────────────────── */
+    .team-card {
+      background: white;
+      border-radius: 14px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      box-shadow: 0 2px 12px rgba(0,72,43,0.08);
+    }
+
+    .team-avatar {
+      width: 70px; height: 70px;
+      background: linear-gradient(135deg, var(--udec-dark), var(--udec-mid));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      color: white;
+      margin: 0 auto 1rem;
+    }
+
+    /* ── FOOTER ────────────────────────────────────────────── */
+    footer {
+      background: var(--udec-dark);
+      color: rgba(255,255,255,0.7);
+      padding: 3rem 0 2rem;
+      font-size: 0.88rem;
+    }
+
+    footer h6 {
+      color: var(--udec-light);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+    }
+
+    footer a { color: rgba(255,255,255,0.6); text-decoration: none; }
+    footer a:hover { color: var(--udec-light); }
+
+    .footer-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: white;
+    }
+
+    /* ── UTILITIES ─────────────────────────────────────────── */
+    .text-udec    { color: var(--udec-dark) !important; }
+    .text-udec-m  { color: var(--udec-mid) !important; }
+    .text-udec-l  { color: var(--udec-light) !important; }
+    .bg-udec      { background: var(--udec-dark) !important; }
+    .bg-udec-soft { background: #EAF5E3 !important; }
+
+    .blockquote-udec {
+      border-left: 4px solid var(--udec-light);
+      padding: 1rem 1.5rem;
+      background: #F4FAF0;
+      border-radius: 0 10px 10px 0;
+      font-style: italic;
+      color: var(--udec-muted);
+    }
+
+    @media (max-width: 768px) {
+      .kpi-strip { grid-template-columns: repeat(2,1fr); }
+      .pipeline  { flex-direction: column; }
+      .pipeline-step { border-radius: 12px !important; }
+      .pipeline-step::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-udec navbar-expand-lg">
+  <div class="container">
+    <a class="navbar-brand" href="#">
+      <i class="bi bi-diamond-fill me-2" style="color:var(--udec-light)"></i>
+      Universidad de Cundinamarca · Minería de Datos
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+      <span class="navbar-toggler-icon" style="filter:invert(1)"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="nav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#problema">Problema</a></li>
+        <li class="nav-item"><a class="nav-link" href="#datos">Datos</a></li>
+        <li class="nav-item"><a class="nav-link" href="#metodologia">Metodología</a></li>
+        <li class="nav-item"><a class="nav-link" href="#modelo">Modelo</a></li>
+        <li class="nav-item"><a class="nav-link" href="#arquitectura">Arquitectura</a></li>
+        <li class="nav-item"><a class="nav-link" href="#resultados">Resultados</a></li>
+        <li class="nav-item"><a class="nav-link" href="#equipo">Equipo</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-8">
+        <div class="hero-badge">
+          <i class="bi bi-graph-up-arrow"></i>
+          Minería de Datos
+        </div>
+        <h1>Tennis Prediction<br><span>Data Mining</span></h1>
+        <p class="hero-subtitle">
+          Sistema de predicción de partidos de tenis profesional ATP y WTA
+          mediante técnicas avanzadas de minería de datos, aprendizaje automático
+          supervisado y análisis estadístico sobre 111.390 partidos históricos.
+        </p>
+        <div class="hero-meta">
+          <span><i class="bi bi-building"></i> <strong>Universidad de Cundinamarca</strong></span>
+          <span><i class="bi bi-book"></i> <strong>Materia:</strong> Minería de Datos</span>
+          <span><i class="bi bi-calendar3"></i> <strong>2026</strong></span>
+          <span><i class="bi bi-github"></i>
+            <a href="https://github.com/Juancho091090/TennisPredictionDataMining"
+               style="color:var(--udec-light)" target="_blank">Ver repositorio</a>
+          </span>
+        </div>
+        <div class="kpi-strip">
+          <div class="kpi-item">
+            <div class="kpi-val">111K</div>
+            <div class="kpi-lbl">Partidos históricos</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">65.5%</div>
+            <div class="kpi-lbl">Accuracy global</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">0.71</div>
+            <div class="kpi-lbl">AUC-ROC</div>
+          </div>
+          <div class="kpi-item">
+            <div class="kpi-val">74%</div>
+            <div class="kpi-lbl">Alta confianza</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="section" id="problema">
+  <div class="container">
+    <div class="section-label">01 — Planteamiento</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Problema e Identificación</h2>
+    <p class="section-lead">
+      El crecimiento exponencial del mercado de apuestas deportivas y el análisis
+      predictivo en deportes ha generado una demanda creciente de herramientas
+      analíticas basadas en datos.
+    </p>
+
+    <div class="row g-4 mb-5">
+      <div class="col-md-6">
+        <div class="card card-udec h-100">
+          <div class="card-header">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>Contexto del mercado
+          </div>
+          <div class="card-body">
+            <p>
+              El mercado global de apuestas deportivas superó los <strong>83.000 millones
+              de dólares en 2023</strong>, con el tenis como el segundo deporte más apostado
+              del mundo después del fútbol. Sin embargo, la mayoría de analistas y
+              apostadores toman decisiones basadas en estadísticas superficiales o
+              intuición sin acceso a modelos predictivos robustos.
+            </p>
+            <hr>
+            <p class="mb-0">
+              Las casas de apuestas emplean equipos de <em>data scientists</em> con acceso
+              a datos en tiempo real, generando una brecha tecnológica significativa con el
+              analista deportivo independiente.
+            </p>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card card-udec h-100">
+          <div class="card-header">
+            <i class="bi bi-lightbulb-fill me-2"></i>Propuesta de solución
+          </div>
+          <div class="card-body">
+            <p>
+              Este proyecto propone una <strong>plataforma de minería de datos aplicada
+              al tenis profesional</strong> que democratiza el acceso a predicciones
+              basadas en machine learning, cubriendo tanto el circuito masculino (ATP)
+              como el femenino (WTA).
+            </p>
+            <hr>
+            <blockquote class="blockquote-udec">
+              "Transformar datos históricos de partidos en inteligencia predictiva
+              accionable, accesible para cualquier usuario a través de una interfaz web."
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="d-flex gap-3 align-items-start">
+          <div class="icon-box"><i class="bi bi-target"></i></div>
+          <div>
+            <strong class="d-block text-udec">Objetivo general</strong>
+            <small class="text-muted">Construir un sistema de predicción de resultados de tenis con ML supervisado</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="d-flex gap-3 align-items-start">
+          <div class="icon-box"><i class="bi bi-database-fill"></i></div>
+          <div>
+            <strong class="d-block text-udec">Fuentes de datos</strong>
+            <small class="text-muted">111.390 partidos ATP (2000–2026) y WTA (2007–2024)</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="d-flex gap-3 align-items-start">
+          <div class="icon-box"><i class="bi bi-cpu-fill"></i></div>
+          <div>
+            <strong class="d-block text-udec">Técnica principal</strong>
+            <small class="text-muted">XGBoost calibrado con feature engineering avanzado</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="d-flex gap-3 align-items-start">
+          <div class="icon-box"><i class="bi bi-globe2"></i></div>
+          <div>
+            <strong class="d-block text-udec">Entregable</strong>
+            <small class="text-muted">Aplicación web full-stack desplegada en producción</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATOS -->
+<section class="section" id="datos">
+  <div class="container">
+    <div class="section-label">02 — Fuentes de Datos</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Datasets y Exploración</h2>
+    <p class="section-lead">
+      Se trabajó con dos datasets CSV de actualización diaria que cubren el histórico
+      completo del tenis profesional masculino y femenino.
+    </p>
+
+    <div class="row g-4 mb-5">
+      <div class="col-md-6">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-table me-2"></i>ATP Tennis 2000–2026</div>
+          <div class="card-body">
+            <table class="table table-sm mb-0">
+              <tr><td class="text-muted">Registros</td><td><strong>67.288 partidos</strong></td></tr>
+              <tr><td class="text-muted">Período</td><td>Enero 2000 – Marzo 2026</td></tr>
+              <tr><td class="text-muted">Columnas</td><td>20 variables</td></tr>
+              <tr><td class="text-muted">Separador</td><td><code>;</code> (punto y coma)</td></tr>
+              <tr><td class="text-muted">Superficies</td><td>Hard, Clay, Grass, Carpet</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-table me-2"></i>WTA Tennis 2007–2024</div>
+          <div class="card-body">
+            <table class="table table-sm mb-0">
+              <tr><td class="text-muted">Registros</td><td><strong>44.102 partidos</strong></td></tr>
+              <tr><td class="text-muted">Período</td><td>Enero 2007 – Noviembre 2024</td></tr>
+              <tr><td class="text-muted">Columnas</td><td>19 variables</td></tr>
+              <tr><td class="text-muted">Separador</td><td><code>;</code> (punto y coma)</td></tr>
+              <tr><td class="text-muted">Formato BO</td><td>Best-of-3 siempre</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="text-udec mb-3"><i class="bi bi-code-slash me-2"></i>Carga y exploración inicial</h5>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dot" style="background:#FF5F57"></div>
+        <div class="code-dot" style="background:#FEBC2E"></div>
+        <div class="code-dot" style="background:#28C840"></div>
+        <span class="code-label">pipeline/ingestion.py</span>
+      </div>
+      <pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+
+<span class="kw">def</span> <span class="fn">load_atp</span>(path: <span class="nm">str</span>) -> pd.DataFrame:
+    <span class="st">"""Carga el dataset ATP con separador ; y parseo de fechas"""</span>
+    df = pd.read_csv(path, sep=<span class="st">";"</span>, low_memory=<span class="kw">False</span>)
+    df[<span class="st">"tour"</span>] = <span class="st">"ATP"</span>
+    df[<span class="st">"Date"</span>] = pd.to_datetime(df[<span class="st">"Date"</span>], dayfirst=<span class="kw">True</span>, errors=<span class="st">"coerce"</span>)
+    <span class="kw">return</span> df
+
+<span class="kw">def</span> <span class="fn">clean_and_unify</span>(atp, wta) -> pd.DataFrame:
+    <span class="st">"""Unifica ATP y WTA reemplazando centinelas -1 con NaN"""</span>
+    df = pd.concat([atp, wta], ignore_index=<span class="kw">True</span>)
+    <span class="cm"># Valores -1 son nulos enmascarados en el dataset original</span>
+    <span class="kw">for</span> col <span class="kw">in</span> [<span class="st">"Rank_1"</span>, <span class="st">"Rank_2"</span>, <span class="st">"Pts_1"</span>, <span class="st">"Pts_2"</span>, <span class="st">"Odd_1"</span>, <span class="st">"Odd_2"</span>]:
+        df[col] = pd.to_numeric(df[col], errors=<span class="st">"coerce"</span>).replace(<span class="op">-1</span>, np.nan)
+    df[<span class="st">"p1_won"</span>] = (df[<span class="st">"Winner"</span>] == df[<span class="st">"Player_1"</span>]).astype(<span class="nm">int</span>)
+    <span class="kw">return</span> df.sort_values(<span class="st">"Date"</span>).reset_index(drop=<span class="kw">True</span>)</pre>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-sm-4">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:2rem;font-weight:800;color:var(--udec-dark)">111.390</div>
+          <small class="text-muted">Partidos totales unificados</small>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:2rem;font-weight:800;color:var(--udec-dark)">20</div>
+          <small class="text-muted">Variables por registro</small>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:2rem;font-weight:800;color:var(--udec-dark)">26 años</div>
+          <small class="text-muted">De historial temporal</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METODOLOGÍA -->
+<section class="section" id="metodologia">
+  <div class="container">
+    <div class="section-label">03 — Proceso ETL y Feature Engineering</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Metodología de Minería de Datos</h2>
+    <p class="section-lead">
+      Se aplicó el proceso CRISP-DM adaptado al dominio deportivo, con especial
+      énfasis en el feature engineering temporal para evitar data leakage.
+    </p>
+
+    <!-- Pipeline -->
+    <div class="pipeline mb-5">
+      <div class="pipeline-step active">
+        <div class="pipeline-icon">📥</div>
+        <div class="pipeline-name">Extracción</div>
+        <div class="pipeline-desc">Carga CSV ATP + WTA</div>
+      </div>
+      <div class="pipeline-step active">
+        <div class="pipeline-icon">🧹</div>
+        <div class="pipeline-name">Limpieza</div>
+        <div class="pipeline-desc">Nulos, duplicados, normalización</div>
+      </div>
+      <div class="pipeline-step active">
+        <div class="pipeline-icon">⚙️</div>
+        <div class="pipeline-name">Features</div>
+        <div class="pipeline-desc">ELO, H2H, forma, superficie</div>
+      </div>
+      <div class="pipeline-step active">
+        <div class="pipeline-icon">🤖</div>
+        <div class="pipeline-name">Modelado</div>
+        <div class="pipeline-desc">XGBoost + calibración</div>
+      </div>
+      <div class="pipeline-step active">
+        <div class="pipeline-icon">📊</div>
+        <div class="pipeline-name">Evaluación</div>
+        <div class="pipeline-desc">Backtesting temporal</div>
+      </div>
+      <div class="pipeline-step active">
+        <div class="pipeline-icon">🚀</div>
+        <div class="pipeline-name">Despliegue</div>
+        <div class="pipeline-desc">API + Frontend Angular</div>
+      </div>
+    </div>
+
+    <!-- Feature Engineering -->
+    <h5 class="text-udec mb-3"><i class="bi bi-wrench-adjustable me-2"></i>Features construidos</h5>
+
+    <div class="row g-3 mb-4">
+      <div class="col-md-6">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-graph-up me-2"></i>Sistema ELO adaptado al tenis</div>
+          <div class="card-body">
+            <p class="small text-muted mb-3">
+              El ELO es un sistema de rating numérico que actualiza el nivel de cada jugador
+              después de cada partido. Se calculó un ELO global y uno por superficie (Hard,
+              Clay, Grass) para capturar la especialización del jugador.
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background:#FF5F57"></div>
+                <div class="code-dot" style="background:#FEBC2E"></div>
+                <div class="code-dot" style="background:#28C840"></div>
+                <span class="code-label">ELO update</span>
+              </div>
+              <pre><span class="cm"># K=32, BASE=1500</span>
+exp1 = <span class="nm">1</span> / (<span class="nm">1</span> + <span class="nm">10</span> ** ((e2g - e1g) / <span class="nm">400</span>))
+elo[p1] = e1g + K * (won - exp1)
+elo[p2] = e2g + K * ((<span class="nm">1</span>-won) - (<span class="nm">1</span>-exp1))</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-shield-check me-2"></i>Prevención de Data Leakage</div>
+          <div class="card-body">
+            <p class="small text-muted mb-3">
+              Todos los features se calculan iterativamente respetando el orden
+              cronológico. Para cada partido, solo se usa información disponible
+              <strong>antes</strong> de esa fecha — nunca datos futuros.
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <div class="code-dot" style="background:#FF5F57"></div>
+                <div class="code-dot" style="background:#FEBC2E"></div>
+                <div class="code-dot" style="background:#28C840"></div>
+                <span class="code-label">Sin leakage</span>
+              </div>
+              <pre><span class="cm"># Calcular feature ANTES de actualizar</span>
+f1 = np.mean(form[p1][:<span class="op">-10</span>]) <span class="kw">if</span> form[p1] <span class="kw">else</span> <span class="nm">0.5</span>
+<span class="cm"># Luego actualizar con el resultado actual</span>
+form[p1].append(won)</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="text-udec mb-3">Features incluidos en el modelo</h5>
+    <div class="mb-4">
+      <span class="feature-pill"><i class="bi bi-lightning-fill"></i> ELO global</span>
+      <span class="feature-pill"><i class="bi bi-lightning-fill"></i> ELO por superficie</span>
+      <span class="feature-pill"><i class="bi bi-arrow-repeat"></i> Forma últimos 10</span>
+      <span class="feature-pill"><i class="bi bi-arrow-repeat"></i> Win rate superficie</span>
+      <span class="feature-pill"><i class="bi bi-people-fill"></i> H2H win rate</span>
+      <span class="feature-pill"><i class="bi bi-people-fill"></i> H2H partidos totales</span>
+      <span class="feature-pill"><i class="bi bi-bar-chart-fill"></i> Diferencia ranking</span>
+      <span class="feature-pill"><i class="bi bi-bar-chart-fill"></i> Ratio ranking</span>
+      <span class="feature-pill"><i class="bi bi-trophy-fill"></i> Puntos ATP/WTA diff</span>
+      <span class="feature-pill"><i class="bi bi-geo-alt-fill"></i> Superficie (encoded)</span>
+      <span class="feature-pill"><i class="bi bi-calendar-check"></i> Best-of format</span>
+      <span class="feature-pill"><i class="bi bi-gender-ambiguous"></i> Tour (ATP/WTA)</span>
+    </div>
+
+    <!-- ELO Histórico -->
+    <h5 class="text-udec mb-3"><i class="bi bi-clock-history me-2"></i>ELO histórico — evolución temporal</h5>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dot" style="background:#FF5F57"></div>
+        <div class="code-dot" style="background:#FEBC2E"></div>
+        <div class="code-dot" style="background:#28C840"></div>
+        <span class="code-label">run_elo_history.py — guardado en BD</span>
+      </div>
+      <pre><span class="cm"># Para cada partido, se guarda el ELO resultante con su fecha</span>
+<span class="cm"># Esto permite reconstruir la evolución del rating en el tiempo</span>
+history.append((p1, tour, match_date, <span class="fn">round</span>(new_e1, <span class="nm">2</span>)))
+history.append((p2, tour, match_date, <span class="fn">round</span>(new_e2, <span class="nm">2</span>)))
+
+<span class="cm"># Se generan ~222.000 registros históricos</span>
+<span class="cm"># Consultados por el frontend para graficar la evolución</span>
+<span class="kw">INSERT INTO</span> player_elo_history (player, tour, date, elo_rating)
+<span class="kw">VALUES</span> (?, ?, ?, ?)</pre>
+    </div>
+  </div>
+</section>
+
+<!-- MODELO -->
+<section class="section" id="modelo">
+  <div class="container">
+    <div class="section-label">04 — Modelado Predictivo</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Selección y Entrenamiento del Modelo</h2>
+    <p class="section-lead">
+      Se evaluaron múltiples algoritmos de clasificación supervisada.
+      El problema es binario: predecir si Player_1 gana (1) o pierde (0).
+    </p>
+
+    <div class="table-responsive mb-5">
+      <table class="table metrics-table rounded-3 overflow-hidden">
+        <thead>
+          <tr>
+            <th>Modelo</th>
+            <th>Accuracy</th>
+            <th>AUC-ROC</th>
+            <th>Log Loss</th>
+            <th>Evaluación</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><i class="bi bi-dash-circle text-muted me-2"></i>Baseline (mayoría)</td>
+            <td>50.0%</td><td>0.500</td><td>—</td>
+            <td><span class="badge-acc badge-low">Referencia</span></td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-bar-chart text-udec-m me-2"></i>ELO puro</td>
+            <td>64.2%</td><td>0.705</td><td>0.627</td>
+            <td><span class="badge-acc badge-mid">Bueno</span></td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-graph-up text-udec-m me-2"></i>Logistic Regression</td>
+            <td>65.1%</td><td>0.714</td><td>0.618</td>
+            <td><span class="badge-acc badge-mid">Bueno</span></td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-tree text-udec-m me-2"></i>Random Forest</td>
+            <td>65.1%</td><td>0.714</td><td>0.617</td>
+            <td><span class="badge-acc badge-mid">Bueno</span></td>
+          </tr>
+          <tr style="background:#F0F7EC">
+            <td><strong><i class="bi bi-stars text-udec me-2"></i>XGBoost ★ Seleccionado</strong></td>
+            <td><strong>65.5%</strong></td><td><strong>0.713</strong></td><td><strong>0.544</strong></td>
+            <td><span class="badge-acc badge-high">Óptimo</span></td>
+          </tr>
+          <tr>
+            <td><i class="bi bi-bank text-muted me-2"></i>Casas de apuestas</td>
+            <td>68.1%</td><td>—</td><td>—</td>
+            <td><span class="badge-acc badge-high">Referencia pro</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h5 class="text-udec mb-3"><i class="bi bi-gear-fill me-2"></i>Entrenamiento con validación temporal</h5>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dot" style="background:#FF5F57"></div>
+        <div class="code-dot" style="background:#FEBC2E"></div>
+        <div class="code-dot" style="background:#28C840"></div>
+        <span class="code-label">run_training.py</span>
+      </div>
+      <pre><span class="kw">from</span> xgboost <span class="kw">import</span> XGBClassifier
+<span class="kw">from</span> sklearn.calibration <span class="kw">import</span> CalibratedClassifierCV
+
+<span class="cm"># Split temporal — NUNCA aleatorio en series de tiempo</span>
+split   = <span class="nm">int</span>(len(X) * <span class="nm">0.80</span>)
+X_train = X[:split];  y_train = y[:split]   <span class="cm"># 2000-2021</span>
+X_test  = X[split:];  y_test  = y[split:]   <span class="cm"># 2021-2026</span>
+
+model = XGBClassifier(
+    n_estimators=<span class="nm">500</span>, max_depth=<span class="nm">5</span>, learning_rate=<span class="nm">0.05</span>,
+    subsample=<span class="nm">0.8</span>, colsample_bytree=<span class="nm">0.8</span>
+)
+
+<span class="cm"># Calibración de probabilidades — crítico para predicciones</span>
+calibrated = CalibratedClassifierCV(model, cv=<span class="nm">3</span>, method=<span class="st">"isotonic"</span>)
+calibrated.fit(X_train, y_train)
+
+<span class="cm"># Guardar modelo serializado</span>
+joblib.dump(calibrated, <span class="st">"ml/artifacts/winner_model.pkl"</span>)</pre>
+    </div>
+
+    <div class="row g-3 mt-2">
+      <div class="col-md-4">
+        <div class="card card-udec text-center">
+          <div class="card-body py-4">
+            <div style="font-size:2.5rem;font-weight:800;color:var(--udec-dark)">79.6%</div>
+            <small class="text-muted">Accuracy con alta confianza<br>(28.5% de los partidos)</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-udec text-center">
+          <div class="card-body py-4">
+            <div style="font-size:2.5rem;font-weight:800;color:var(--udec-dark)">71.5%</div>
+            <small class="text-muted">Accuracy en Grand Slams<br>(mayor historial H2H)</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-udec text-center">
+          <div class="card-body py-4">
+            <div style="font-size:2.5rem;font-weight:800;color:var(--udec-dark)">−3.3pp</div>
+            <small class="text-muted">Gap vs casas de apuestas<br>(datos adicionales requeridos)</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ARQUITECTURA -->
+<section class="section" id="arquitectura">
+  <div class="container">
+    <div class="section-label">05 — Arquitectura del Sistema</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Stack Tecnológico Full-Stack</h2>
+    <p class="section-lead">
+      Sistema de tres capas con separación de responsabilidades: pipeline de datos,
+      API REST y frontend interactivo.
+    </p>
+
+    <div class="row g-4 mb-5">
+      <div class="col-md-4">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-layers-half me-2"></i>Capa de Datos</div>
+          <div class="card-body">
+            <ul class="list-unstyled small">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>SQL Server 2022</strong> — almacenamiento principal</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>5 tablas</strong> — matches, player_elo, player_stats, player_elo_history, backtesting_results</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>Redis</strong> — caché de predicciones</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>Celery</strong> — reentrenamiento automático</li>
+              <li><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>SQLAlchemy ORM</strong> — abstracción de BD</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-server me-2"></i>Capa Backend — Python</div>
+          <div class="card-body">
+            <ul class="list-unstyled small">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>FastAPI</strong> — framework REST asíncrono</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>XGBoost + scikit-learn</strong> — modelos ML</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>Pandas + NumPy</strong> — procesamiento de datos</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>MLflow</strong> — tracking de experimentos</li>
+              <li><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>7 endpoints REST</strong> documentados con Swagger</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-window me-2"></i>Capa Frontend — Angular</div>
+          <div class="card-body">
+            <ul class="list-unstyled small">
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>Angular 17</strong> — standalone components, signals</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>5 módulos</strong> — Dashboard, Predicción, H2H, Bracket, Backtesting</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>SVG dinámico</strong> — gráficos ELO histórico</li>
+              <li class="mb-2"><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>Estado persistente</strong> entre rutas con servicio singleton</li>
+              <li><i class="bi bi-check-circle-fill text-udec-m me-2"></i><strong>Nginx + Let's Encrypt</strong> — producción HTTPS</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h5 class="text-udec mb-3"><i class="bi bi-code-slash me-2"></i>Endpoint de predicción</h5>
+    <div class="code-block">
+      <div class="code-header">
+        <div class="code-dot" style="background:#FF5F57"></div>
+        <div class="code-dot" style="background:#FEBC2E"></div>
+        <div class="code-dot" style="background:#28C840"></div>
+        <span class="code-label">api/routes/predict.py</span>
+      </div>
+      <pre><span class="kw">@router</span>.post(<span class="st">"/"</span>, response_model=PredictionResponse)
+<span class="kw">async def</span> <span class="fn">predict_match</span>(req: PredictionRequest):
+    <span class="cm"># 1. Construir vector de features desde BD en tiempo real</span>
+    features = FeatureBuilder().build(
+        req.player1, req.player2, req.surface,
+        best_of=best_of, tour=req.tour
+    )
+    <span class="cm"># 2. Inferencia con modelo calibrado</span>
+    p1_prob = <span class="nm">float</span>(model.predict_proba([features])[<span class="nm">0</span>][<span class="nm">1</span>])
+    <span class="cm"># 3. Distribución de sets con datos históricos reales</span>
+    sets_dist = predictor._predict_sets(dominance, best_of)
+    <span class="cm"># 4. Retornar respuesta estructurada con nivel de confianza</span>
+    <span class="kw">return</span> PredictionResponse(
+        p1_win_probability=<span class="fn">round</span>(p1_prob, <span class="nm">4</span>),
+        confidence=confidence, sets_distribution=sets_dist
+    )</pre>
+    </div>
+  </div>
+</section>
+
+<!-- RESULTADOS BACKTESTING -->
+<section class="section" id="resultados">
+  <div class="container">
+    <div class="section-label">06 — Evaluación y Backtesting</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Resultados del Backtesting</h2>
+    <p class="section-lead">
+      El backtesting valida el modelo sobre 22.315 partidos reales del período
+      2021–2026, que el modelo nunca vio durante el entrenamiento.
+    </p>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <h6 class="text-udec mb-3">Precisión por nivel de confianza del modelo</h6>
+        <div class="d-flex flex-column gap-3">
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>Alta confianza</strong> (p > 0.70)</small>
+              <strong class="text-udec">74.0%</strong>
+            </div>
+            <div class="bt-bar-wrap">
+              <div class="bt-bar" style="width:74%"></div>
+            </div>
+            <small class="text-muted">12.337 partidos — usar con confianza</small>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>Confianza media</strong> (p 0.55–0.70)</small>
+              <strong style="color:#856404">56.1%</strong>
+            </div>
+            <div class="bt-bar-wrap">
+              <div class="bt-bar" style="width:56.1%;background:linear-gradient(90deg,#856404,#F5A800)"></div>
+            </div>
+            <small class="text-muted">6.725 partidos — tomar con precaución</small>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>Confianza baja</strong> (p ~ 0.50)</small>
+              <strong style="color:#721C24">52.1%</strong>
+            </div>
+            <div class="bt-bar-wrap">
+              <div class="bt-bar" style="width:52.1%;background:linear-gradient(90deg,#721C24,#E06C75)"></div>
+            </div>
+            <small class="text-muted">3.216 partidos — prácticamente azar</small>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <h6 class="text-udec mb-3">Precisión por categoría de torneo</h6>
+        <div class="d-flex flex-column gap-3">
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>Grand Slam</strong></small>
+              <strong class="text-udec">72.1%</strong>
+            </div>
+            <div class="bt-bar-wrap"><div class="bt-bar" style="width:72.1%"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>ATP 500</strong></small>
+              <strong class="text-udec">67.3%</strong>
+            </div>
+            <div class="bt-bar-wrap"><div class="bt-bar" style="width:67.3%"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>Masters 1000</strong></small>
+              <strong class="text-udec">63.8%</strong>
+            </div>
+            <div class="bt-bar-wrap"><div class="bt-bar" style="width:63.8%"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between mb-1">
+              <small><strong>ATP 250</strong></small>
+              <strong style="color:#856404">61.6%</strong>
+            </div>
+            <div class="bt-bar-wrap"><div class="bt-bar" style="width:61.6%;background:linear-gradient(90deg,#856404,#F5A800)"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="blockquote-udec mb-4">
+      <strong>Hallazgo clave:</strong> El modelo alcanza 74% de precisión cuando tiene
+      alta confianza, validando el diseño del indicador de confianza en la interfaz.
+      Los Grand Slams tienen la mayor precisión (72.1%) por el rico historial H2H
+      entre los mejores jugadores del mundo.
+    </div>
+
+    <div class="row g-3">
+      <div class="col-sm-6 col-lg-3">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--udec-dark)">22.315</div>
+          <small class="text-muted">Partidos evaluados en backtesting</small>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--udec-dark)">65.5%</div>
+          <small class="text-muted">Accuracy global real (vs 65.1% interno)</small>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--udec-dark)">2.033</div>
+          <small class="text-muted">Upsets detectados (fallos con alta confianza)</small>
+        </div>
+      </div>
+      <div class="col-sm-6 col-lg-3">
+        <div class="bg-udec-soft rounded-3 p-3 text-center">
+          <div style="font-size:1.8rem;font-weight:800;color:var(--udec-dark)">5 años</div>
+          <small class="text-muted">Período de validación 2021–2026</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EQUIPO -->
+<section class="section" id="equipo">
+  <div class="container">
+    <div class="section-label">07 — Integrantes</div>
+    <div class="divider-green"></div>
+    <h2 class="section-title">Equipo del Proyecto</h2>
+    <p class="section-lead">Estudiantes de la Universidad de Cundinamarca — Ingeniería de sistemas y computación</p>
+
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-4">
+        <div class="team-card">
+          <div class="team-avatar"></div>
+          <h6 class="fw-bold">Juan Carlos Soto Méndez</h6>
+          <small class="text-muted d-block">Estudiante · Universidad de Cundinamarca</small>
+          <small class="text-muted">Minería de Datos</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="team-card">
+          <div class="team-avatar"></div>
+          <h6 class="fw-bold">Diego Alejandro Puentes Ramirez</h6>
+          <small class="text-muted d-block">Estudiante · Universidad de Cundinamarca</small>
+          <small class="text-muted">Minería de Datos</small>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="team-card">
+          <div class="team-avatar"></div>
+          <h6 class="fw-bold">Juan David Suarez Moreno</h6>
+          <small class="text-muted d-block">Estudiante · Universidad de Cundinamarca</small>
+          <small class="text-muted">Minería de Datos</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="row mt-5">
+      <div class="col-12">
+        <div class="card card-udec">
+          <div class="card-header"><i class="bi bi-journal-text me-2"></i>Conclusiones y trabajo futuro</div>
+          <div class="card-body">
+            <div class="row g-4">
+              <div class="col-md-6">
+                <h6 class="text-udec">Conclusiones</h6>
+                <ul class="small">
+                  <li class="mb-2">El modelo XGBoost con feature engineering basado en ELO, H2H y forma reciente supera al baseline en 15 puntos porcentuales.</li>
+                  <li class="mb-2">La calibración de probabilidades es esencial para obtener predicciones confiables — no solo clasificaciones binarias.</li>
+                  <li class="mb-2">El backtesting confirma que el modelo generaliza bien a datos no vistos (65.5% vs 65.1% en entrenamiento).</li>
+                  <li>El indicador de confianza es la feature más valiosa para el usuario final — 74% en alta confianza vs 52% en baja.</li>
+                </ul>
+              </div>
+              <div class="col-md-6">
+                <h6 class="text-udec">Trabajo futuro</h6>
+                <ul class="small">
+                  <li class="mb-2">Incorporar estadísticas de saque/resto (ace rate, % primer saque) para superar el 65%.</li>
+                  <li class="mb-2">Implementar modelos de series de tiempo (LSTM) para capturar tendencias temporales.</li>
+                  <li class="mb-2">Ampliar a predicción de marcadores exactos (juegos por set).</li>
+                  <li>Integrar datos en tiempo real durante torneos activos.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="footer-brand mb-2">Tennis Prediction</div>
+        <p class="small" style="color:rgba(255,255,255,0.5)">
+          Proyecto académico de Minería de Datos.<br>
+          Universidad de Cundinamarca · 2026
+        </p>
+        <div class="mt-3">
+          <span class="feature-pill" style="background:rgba(121,192,0,0.15);border-color:rgba(121,192,0,0.3);color:var(--udec-light)">
+            Ex umbra in solem
+          </span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <h6>Tecnologías usadas</h6>
+        <ul class="list-unstyled small">
+          <li><a href="#">Python 3.12 + FastAPI</a></li>
+          <li><a href="#">Angular 17 + TypeScript</a></li>
+          <li><a href="#">XGBoost + scikit-learn</a></li>
+          <li><a href="#">SQL Server + SQLAlchemy</a></li>
+          <li><a href="#">Nginx + Let's Encrypt</a></li>
+        </ul>
+      </div>
+      <div class="col-md-4">
+        <h6>Recursos</h6>
+        <ul class="list-unstyled small">
+          <li><a href="https://tennisprediction.duckdns.org" target="_blank">🌐 Aplicación en producción</a></li>
+          <li><a href="https://github.com/Juancho091090/TennisPredictionDataMining" target="_blank">📦 Repositorio GitHub</a></li>
+          <li><a href="https://www.ucundinamarca.edu.co" target="_blank">🏛️ Universidad de Cundinamarca</a></li>
+        </ul>
+      </div>
+    </div>
+    <hr style="border-color:rgba(255,255,255,0.1)">
+    <div class="text-center small" style="color:rgba(255,255,255,0.3)">
+      © 2026 Universidad de Cundinamarca · Facultad de Ingeniería · Ingeniería de sistemas y computación
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Smooth scroll para navbar
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  // Animación de barras de backtesting al hacer scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.querySelectorAll('.bt-bar').forEach(bar => {
+          const w = bar.style.width;
+          bar.style.width = '0%';
+          setTimeout(() => { bar.style.width = w; }, 100);
+        });
+      }
+    });
+  }, { threshold: 0.3 });
+
+  document.querySelectorAll('#resultados').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
